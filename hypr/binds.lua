@@ -72,13 +72,16 @@ for i = 1, 4 do
     })
 end
 
--- Top monitor: one fixed workspace that none of the number binds ever switch
-hl.workspace_rule({
-    workspace = "11",
-    monitor = topMonitor,
-    default = true,
-    persistent = true
-})
+-- Top monitor: one fixed workspace that none of the number binds ever switch.
+-- Only on a machine with a top monitor: without one (laptop, topMonitor = nil) a persistent 11 would sit on the only screen.
+if topMonitor then
+    hl.workspace_rule({
+        workspace = "11",
+        monitor = topMonitor,
+        default = true,
+        persistent = true
+    })
+end
 
 hl.bind(mainMod .. " + " .. "mouse_down", hl.dsp.focus({ workspace = "e+1" }))  -- help: Workspaces | Next workspace
 hl.bind(mainMod .. " + " .. "mouse_up", hl.dsp.focus({ workspace = "e-1" }))  -- help: Workspaces | Previous workspace
