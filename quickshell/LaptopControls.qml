@@ -3,6 +3,7 @@ import QtQuick.Controls.Basic
 import Quickshell
 import Quickshell.Io
 import Quickshell.Bluetooth
+import Quickshell.Services.UPower
 import "popups" as Popups
 
 // The status half of the bar's right side (Bar.qml puts it inside the plain BarWell): a Row of raised,
@@ -25,6 +26,12 @@ Row {
 
     property string netText: "OFF"
     property string netIconVal: "\ue63d"
+    // Battery from UPower (the system's combined battery); the box is hidden on machines without one (desktop)
+    readonly property var battery: UPower.displayDevice
+    readonly property bool hasBattery: battery !== null && battery.ready && battery.isLaptopBattery
+    readonly property int batteryPercent: hasBattery ? Math.round(battery.percentage * 100) : 0
+    readonly property bool batteryCharging: hasBattery && (battery.state === UPowerDeviceState.Charging || battery.state === UPowerDeviceState.FullyCharged || battery.state === UPowerDeviceState.PendingCharge)
+    readonly property bool batteryLow: hasBattery && !batteryCharging && batteryPercent <= MenuStyle.batteryLowPercent
     // Bluetooth from BlueZ directly: OFF, ON, or ON with the connected icon
     readonly property bool btOn: Bluetooth.defaultAdapter !== null && Bluetooth.defaultAdapter.enabled
     readonly property bool btConnected: root.btDevices.some(d => d.connected)
@@ -55,9 +62,9 @@ Row {
     // without reading anything that changes when it hides (that would be a binding loop)
     readonly property real otherWidth: (micIcon.visible ? micIcon.width : 0) + (screenIcon.visible ? screenIcon.width : 0)
         + (vpnBtn.visible ? vpnBtn.width : 0) + (phoneBtn.visible ? phoneBtn.width : 0) + (recBtn.visible ? recBtn.width : 0) + (pauseBtn.visible ? pauseBtn.width : 0) + (replayInd.visible ? replayInd.width : 0) + (gameInd.visible ? gameInd.width : 0)
-        + caffeineBtn.width + ethLabel.width + btBtn.width
+        + caffeineBtn.width + ethLabel.width + (batteryLabel.visible ? batteryLabel.width : 0) + btBtn.width
     // The gaps between the buttons that are shown (caffeine, sysmon, ETH and Bluetooth always are), plus one to the tray
-    readonly property int itemCount: 4 + (micIcon.visible ? 1 : 0) + (screenIcon.visible ? 1 : 0) + (vpnBtn.visible ? 1 : 0) + (phoneBtn.visible ? 1 : 0) + (recBtn.visible ? 1 : 0) + (pauseBtn.visible ? 1 : 0) + (replayInd.visible ? 1 : 0) + (gameInd.visible ? 1 : 0)
+    readonly property int itemCount: 4 + (batteryLabel.visible ? 1 : 0) + (micIcon.visible ? 1 : 0) + (screenIcon.visible ? 1 : 0) + (vpnBtn.visible ? 1 : 0) + (phoneBtn.visible ? 1 : 0) + (recBtn.visible ? 1 : 0) + (pauseBtn.visible ? 1 : 0) + (replayInd.visible ? 1 : 0) + (gameInd.visible ? 1 : 0)
     readonly property real widthWithGpu: otherWidth + sysProbe.implicitWidth + root.spacing * root.itemCount
 
     // The sysmon label: every number sits in a fixed-width cell (Monaco is monospace), so the button
@@ -197,6 +204,17 @@ Row {
         onClicked: root.openNetwork()
     }
 
+    // Battery (laptop only): a status box, in the urgent colour when low and not charging
+    BarButton {
+        id: batteryLabel
+        visible: root.hasBattery
+        iconFontValue: root.batteryCharging ? "" : root.batteryLow ? "" : root.batteryPercent >= 95 ? "" : ""
+        label: root.batteryPercent + "%"
+        minWidth: MenuStyle.barLabelButtonWidth
+        interactive: false
+        urgent: root.batteryLow
+    }
+
     // Bluetooth: a normal bar button next to the ETH label
     BarButton {
         id: btBtn
@@ -211,16 +229,19 @@ Row {
 
     Process {
         id: netProc
-        command: ["nmcli", "-t", "-f", "STATE", "g"]
+        command: ["nmcli", "-t", "-f", "TYPE,STATE", "device"]
         running: false
         stdout: StdioCollector {
             onStreamFinished: {
-                var state = text.trim()
-                // Wired desktop: connected means Ethernet ("connected (site only)" and
-                // "(local only)" too: the cable is up, only the internet check differs)
-                if (/^connected/.test(state)) {
+                var lines = text.trim().split("\n")
+                // "connected (site only)" / "(local only)" count too: the link is up, only the internet check differs.
+                // Ethernet wins when both are up (NetworkManager prefers it for traffic).
+                if (lines.some(l => /^ethernet:connected/.test(l))) {
                     root.netIconVal = "\ue627"
                     root.netText = "ETH"
+                } else if (lines.some(l => /^wifi:connected/.test(l))) {
+                    root.netIconVal = "\ue63e"
+                    root.netText = "WIFI"
                 } else {
                     root.netIconVal = "\ue63d"
                     root.netText = "OFF"

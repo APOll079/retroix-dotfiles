@@ -9,6 +9,7 @@ local dir = "/etc/greetd/qs-greeter/"
 local ok = pcall(dofile, dir .. "monitors.lua")
 if ok then
     pcall(dofile, dir .. "monitors_local.lua")
+    pcall(dofile, dir .. "host.lua")  -- this machine's hosts/<hostname>.lua, when install.sh found one
 else
     hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
 end

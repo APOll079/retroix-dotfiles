@@ -27,4 +27,8 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("hyprexpose")  -- workspace overview daemon (Super+Shift+O toggles it; config in hyprexpose/config.toml)
     hl.exec_cmd("quickshell")
     mark("quickshell")
+    -- This machine's own start-up commands (hostStartup in hosts/<hostname>.lua; read now, the file is loaded by then)
+    for _, cmd in ipairs(hostStartup or {}) do
+        hl.exec_cmd(cmd)
+    end
 end)

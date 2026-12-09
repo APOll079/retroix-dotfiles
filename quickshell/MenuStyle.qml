@@ -45,6 +45,8 @@ Singleton {
     // The tray well (BarWell): one sunken box at the bar's right holding status items, padding inside it
     readonly property int barWellPad: space2
     readonly property int barLabelButtonWidth: 62
+    // Bar battery box (laptop): at or below this percent, and not charging, it turns the urgent colour
+    readonly property int batteryLowPercent: 15
     // Etched divider (menus and bar sections) and the bar-section gripper
     readonly property int separatorThickness: 6
     readonly property int gripperWidth: 4

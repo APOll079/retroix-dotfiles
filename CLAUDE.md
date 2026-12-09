@@ -34,9 +34,11 @@
 - Start menu stays small (Files, Terminal, Settings, Power, Keys, Trash, Updates). System tools (Services, Network, Default apps, Troubleshoot, ...) go in Settings > System tools, not Start or the bar.
 - Hyprland is Lua only (never hyprlang), valid Lua, no trailing commas. References: the wiki, `/usr/share/hypr/hyprland.lua`, `/usr/share/hypr/stubs/hl.meta.lua`. Legacy dispatch strings fail in Lua mode; use `hl.dsp.*`, e.g. `hyprctl dispatch 'hl.dsp.focus({ workspace = 2 })'`.
 
-## Machine
-- Desktop: RX 9070 XT, 7800X3D. `DP-1` (top), `DP-2` (main). No battery, brightness or wifi.
-- Artix + dinit, Hyprland 0.55+ (native Lua `hl` API). Use `dinitctl`, `doas`, `yay`, fish. Not systemd. Swedish keyboard (`se`).
+## Machines
+- Two machines, one repo, one `main` branch. Both: Artix + dinit, Hyprland 0.55+ (native Lua `hl` API). Use `dinitctl`, `doas`, `yay`, fish. Not systemd. Swedish keyboard (`se`).
+- Desktop: RX 9070 XT, 7800X3D. `DP-1` (top), `DP-2` (main). No battery, brightness or wifi. It is the default: it has no host file.
+- Laptop (Lenovo, hostname `Pawtix`): Ryzen APU, Radeon Vega (Cezanne), CachyOS kernel. One screen `eDP-1` 1920x1080@60. Battery (`BAT0`), backlight (`amdgpu_bl1`, `brightnessctl`), wifi (`wlan0`, NetworkManager). Audio comes from `/usr/local/bin/start-pipewire` (outside the repo).
+- Keeping them apart: shared files never hold machine-specific values. Per-machine Hyprland settings live in `hypr/hosts/<hostname>.lua` (committed), loaded by hyprland.lua right after monitors.lua; it may set `mainMonitor` / `topMonitor`, `hl.monitor`, `inputSensitivity` (inputs.lua) and `hostStartup` (commands autostart.lua runs). The greeter gets it as `host.lua` (install.sh). Quickshell detects hardware instead of hostname: the bar's battery box shows only with a UPower laptop battery, the network box says ETH / WIFI from `nmcli device`. Each machine keeps its own `quickshell/settings.json` (install only copies it when there is none). Ask which machine a change is for; never break one to fix the other.
 - This repo is a working copy. `~/.config/*` is separate; changes only count after I copy them over, then `hyprctl reload` / restart quickshell.
 - Repo folders: `hypr`, `quickshell`, `kitty`, `fish`, `spotifyd`, `spicetify` (`Extensions/qs-folders.js`), `dinit.d` (user services, live in `~/.config/dinit.d`), `xdg-desktop-portal` (Luciole as the file picker), `btop`, `gtk-3.0`, `gtk-4.0`, `nwg-look`, `xsettingsd`, plus `hyfetch.json`. All of them are in scope for the theme except where "Hands off" says otherwise. fastfetch and the emoji picker (hypremoji) have no repo folder any more: their config is generated (see Theme).
 - Not in the repo and not to be copied in: browser, app and VPN profiles (logins, cookies, history). If theming Zen, Vesktop or Spotify, only the CSS file, never the folder.
