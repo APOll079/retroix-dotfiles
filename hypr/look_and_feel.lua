@@ -66,7 +66,7 @@ hl.config({
         force_default_wallpaper = 0,
         disable_hyprland_logo = true,
         -- Let an app raise and focus its own window when asked (clicking a notification
-        -- opens the Discord chat in Vesktop, even from the spotifyspace scratchpad)
+        -- opens the chat in Discord, even from the spotifyspace scratchpad)
         focus_on_activate = true
     }
 })
