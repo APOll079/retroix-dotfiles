@@ -15,8 +15,11 @@ def check(name, cond):
     failures += 0 if cond else 1
 
 
-def client(addr, wsid, wsname, x, y, w, h, mapped=True):
-    return {"address": addr, "mapped": mapped, "workspace": {"id": wsid, "name": wsname}, "at": [x, y], "size": [w, h]}
+def client(addr, wsid, wsname, x, y, w, h, mapped=True, focus=None):
+    c = {"address": addr, "mapped": mapped, "workspace": {"id": wsid, "name": wsname}, "at": [x, y], "size": [w, h]}
+    if focus is not None:
+        c["focusHistoryID"] = focus
+    return c
 
 
 def run_case(work, active_ws, cursor, clients, monitors):
@@ -67,6 +70,10 @@ esac
     check("an unmapped window is ignored", log == [close])
     log = run_case(work, "special:spotifyspace", {"x": 2000, "y": 100}, [client("0xzz'; touch pwn", 2, "2", 1920, 0, 1000, 600)], mons)
     check("a hostile address never reaches a dispatch", log == [close] and not Path("pwn").exists())
+    behind = client("0xee55", 2, "2", 1920, 0, 1000, 600, focus=3)
+    front = client("0xff66", 2, "2", 1920, 0, 1920, 1080, focus=1)
+    log = run_case(work, "special:spotifyspace", {"x": 2000, "y": 100}, [behind, front, vesktop], mons)
+    check("two windows under the pointer: the most recently focused (on top) is closed, not the first listed", log == ['hl.dsp.focus({ window = "address:0xff66" })', close])
     log = run_case(work, "", {"x": 1, "y": 1}, [], mons)
     check("no active window data: the plain close", log == [close])
 
