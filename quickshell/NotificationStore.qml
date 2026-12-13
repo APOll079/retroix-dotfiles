@@ -258,10 +258,10 @@ Singleton {
         root.items = root.items.filter(e => e.notif !== n);
     }
 
-    // --- Vesktop (Discord) ---
-    // Vesktop sits in the tray with no window and maps it on demand; the window rule then puts
+    // --- Discord (was Vesktop; the names and the saved `vesktop` field are kept so old history still works) ---
+    // Discord sits in the tray with no window and maps it on demand; the window rule then puts
     // it on the hidden special:spotifyspace, so a click seemed to do nothing. After the default
-    // action (Vesktop shows the chat) or, without one, a second `vesktop` launch (Electron hands
+    // action (Discord shows the chat) or, without one, a second `discord` launch (Electron hands
     // it to the running instance, which shows its window), focus the window by class: focusing
     // a window on a hidden special workspace reveals it. Other apps are left alone.
     function isVesktop(n) {
@@ -270,7 +270,7 @@ Singleton {
 
     function raiseVesktop(invoked) {
         if (!invoked)
-            Quickshell.execDetached(["vesktop"]);
+            Quickshell.execDetached(["discord"]);
         vesktopFocus.tries = 0;
         vesktopFocus.restart();
     }
@@ -283,9 +283,9 @@ Singleton {
         repeat: true
         onTriggered: {
             tries += 1;
-            const win = ToplevelManager.toplevels.values.find(t => /^vesktop$/i.test(t.appId));
+            const win = ToplevelManager.toplevels.values.find(t => /^discord$/i.test(t.appId));
             if (win) {
-                Hyprland.dispatch("hl.dsp.focus({ window = \"class:^([Vv]esktop)$\" })");
+                Hyprland.dispatch("hl.dsp.focus({ window = \"class:^([Dd]iscord)$\" })");
                 if (win.activated || tries >= 12)
                     stop();
             } else if (tries >= 12) {
@@ -309,7 +309,7 @@ Singleton {
         if (entry && entry.notif) {
             root.activate(entry.notif);
         } else {
-            // Already closed by the app: for Vesktop still bring the window forward
+            // Already closed by the app: for Discord still bring the window forward
             if (entry && entry.vesktop)
                 root.raiseVesktop(false);
             root.items = root.items.filter(e => e.key !== key);

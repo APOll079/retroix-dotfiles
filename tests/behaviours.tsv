@@ -60,7 +60,7 @@ hypr/binds.lua	\-\-\ help:\ Workspaces\ \|\ Go\ to\ workspace	Key: Workspaces | 
 hypr/binds.lua	\-\-\ help:\ Workspaces\ \|\ Move\ window\ to\ workspace	Key: Workspaces | Move window to workspace
 hypr/binds.lua	\-\-\ help:\ Workspaces\ \|\ Next\ workspace	Key: Workspaces | Next workspace
 hypr/binds.lua	\-\-\ help:\ Workspaces\ \|\ Previous\ workspace	Key: Workspaces | Previous workspace
-hypr/binds.lua	\-\-\ help:\ Desktop\ \|\ Vesktop\ scratchpad	Key: Desktop | Vesktop scratchpad
+hypr/binds.lua	\-\-\ help:\ Desktop\ \|\ Discord\ scratchpad	Key: Desktop | Discord scratchpad
 hypr/binds.lua	\-\-\ help:\ Screen\ \|\ Instant\ full\ screenshot	Key: Screen | Instant full screenshot
 hypr/binds.lua	\-\-\ help:\ Desktop\ \|\ Autoclicker\ \(toggle\)	Key: Desktop | Autoclicker (toggle)
 hypr/binds.lua	XF86AudioPlay.*\-\-\ help:\ hidden	Key: Media Play pauses Spotify (hidden from the Keys list)

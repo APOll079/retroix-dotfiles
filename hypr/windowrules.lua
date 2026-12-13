@@ -78,7 +78,7 @@ hl.window_rule({
     float = true
 })
 
--- Spotify + Vesktop live in the SUPER + C scratchpad (silent: don't steal focus on launch)
+-- Spotify + Discord live in the SUPER + C scratchpad (silent: don't steal focus on launch)
 hl.window_rule({
     name  = "spotify-scratchpad",
     match = {
@@ -88,9 +88,9 @@ hl.window_rule({
 })
 
 hl.window_rule({
-    name  = "vesktop-scratchpad",
+    name  = "discord-scratchpad",
     match = {
-        class = "^vesktop$"
+        class = "^discord$"
     },
     workspace = "special:spotifyspace silent"
 })
@@ -134,7 +134,7 @@ hl.window_rule({
 })
 
 -- VLC re-creates its window when a looped video restarts and asks to be activated; with
--- misc.focus_on_activate on (needed for Vesktop notification clicks) that focused it and
+-- misc.focus_on_activate on (needed for Discord notification clicks) that focused it and
 -- pulled the cursor onto it. Ignore VLC's own activation requests.
 hl.window_rule({
     name  = "vlc-no-focus-steal",
