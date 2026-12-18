@@ -1,9 +1,11 @@
 #!/bin/sh
 # Super+Q's last step (binds.lua runs it when no Quickshell menu was open): close the active window, with one exception.
-# If the active window sits on a SPECIAL workspace (Vesktop's scratchpad) and the pointer is over a window on a normal,
+# If the active window sits on a SPECIAL workspace (the Discord / Spotify scratchpad) and the pointer is over a window on a normal,
 # visible workspace, close THAT window instead. Why: with follow_mouse, hovering Vesktop makes it the active window, and
 # a window opened right afterwards (kitty on the main screen) may not take focus before Super+Q, so Super+Q closed
 # Vesktop although you were pointing at kitty. Everything else is the plain "close the active window".
+# Overlapping windows under the pointer (a fullscreen or floating one over a tiled one): the most recently focused
+# wins (lowest focusHistoryID), which is the one on top; the client list order is not stacking order.
 # Needs hyprctl and jq. The window is focused first and then closed with the same dispatch as before.
 active=$(hyprctl activewindow -j 2>/dev/null)
 wsname=$(printf '%s' "$active" | jq -r '.workspace.name // ""' 2>/dev/null)
@@ -24,6 +26,7 @@ if [ -n "$x" ] && [ -n "$y" ]; then
             and (.workspace.id as $w | $visible | index($w)) != null
             and .at[0] <= $x and $x < (.at[0] + .size[0])
             and .at[1] <= $y and $y < (.at[1] + .size[1])) ]
+        | sort_by(.focusHistoryID // 1000000)
         | .[0].address // empty' 2>/dev/null)
 fi
 case $addr in
